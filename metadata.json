@@ -1,0 +1,6 @@
+{
+  "name": "PROFILEX",
+  "description": "Your Identity, Beautifully Presented. Full-stack user profile card generator with server-side validation and XSS-safe rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

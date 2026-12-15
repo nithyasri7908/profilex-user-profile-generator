@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PROFILEX — User Profile Card Generator</title>
+    <meta
+      name="description"
+      content="Your Identity, Beautifully Presented. Generate verified, XSS-safe user profile cards powered by a Flask REST API."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400..600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="ambient-canvas" aria-hidden="true"></div>
+
+    <!-- Top Navigation Bar (3-zone contract) -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-wordmark">PROFILEX</a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#studio" class="nav-link">Studio</a>
+          <a href="#architecture" class="nav-link">Architecture</a>
+          <a href="#validation" class="nav-link">Validation</a>
+          <a href="#api-spec" class="nav-link">API Spec</a>
+        </nav>
+
+        <div class="header-action">
+          <a href="#studio" class="btn btn-primary btn-sm">Create Card</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow-text">User Profile Card Generator</p>
+            <h1 class="hero-title">Your Identity, Beautifully Presented.</h1>
+            <p class="hero-subtitle">
+              Compose your name, bio, and HTTPS portrait with live draft previews and four signature card themes. Every final card is verified by the Flask REST API before export or sharing.
+            </p>
+            <div class="hero-actions">
+              <a href="#studio" class="btn btn-primary">Open Profile Studio</a>
+              <button type="button" id="theme-mode-toggle" class="btn btn-secondary" aria-pressed="false">
+                <span id="theme-mode-label">Dark Mode</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-media-frame">
+            <img
+              src="assets/card-cover.jpg"
+              alt="Minimalist frosted glass layers refracting cobalt blue and royal purple light"
+              class="hero-image"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile Studio (Form + Live Draft & Server-Rendered Card) -->
+      <section id="studio" class="studio-section">
+        <div class="container">
+          <div class="section-head studio-head-row">
+            <div>
+              <p class="section-index">01. Interactive Studio</p>
+              <h2 class="section-title">Create &amp; Preview Your Profile Card</h2>
+            </div>
+            <div class="mobile-quick-links" aria-label="Section shortcuts">
+              <a href="#architecture" class="text-action">Architecture</a>
+              <span class="meta-sep" aria-hidden="true">&middot;</span>
+              <a href="#api-spec" class="text-action">API Spec</a>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <!-- Left: Profile Creation Form -->
+            <div class="glass-panel form-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Profile Details</h3>
+                <div class="preset-row" aria-label="Sample presets">
+                  <span class="preset-label">Presets:</span>
+                  <button type="button" class="text-action" id="preset-nithya">Nithyasri</button>
+                  <span class="meta-sep" aria-hidden="true">&middot;</span>
+                  <button type="button" class="text-action" id="preset-arjun">Meera</button>
+                </div>
+              </div>
+
+              <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+              <form id="profile-form" novalidate>
+                <div class="field-group">
+                  <label for="full-name" class="field-label">Full Name</label>
+                  <input
+                    type="text"
+                    id="full-name"
+                    name="name"
+                    class="field-input"
+                    placeholder="e.g., Nithyasri"
+                    autocomplete="name"
+                  />
+                  <p id="error-name" class="field-error hidden" role="alert"></p>
+                </div>
+
+                <div class="field-group">
+                  <div class="label-row">
+                    <label for="bio" class="field-label">Bio</label>
+                    <span id="bio-counter" class="char-counter">0 / 300</span>
+                  </div>
+                  <textarea
+                    id="bio"
+                    name="bio"
+                    rows="4"
+                    class="field-input field-textarea"
+                    placeholder="e.g., Engineering Student exploring full-stack systems and accessible interface design."
+                  ></textarea>
+                  <p id="error-bio" class="field-error hidden" role="alert"></p>
+                </div>
+
+                <div class="field-group">
+                  <label for="image-url" class="field-label">Profile Image URL (HTTPS)</label>
+                  <input
+                    type="url"
+                    id="image-url"
+                    name="image_url"
+                    class="field-input"
+                    placeholder="https://example.com/profile.jpg"
+                    autocomplete="url"
+                  />
+                  <p class="field-hint">Must begin with https://. Unreachable images fall back to a default avatar.</p>
+                  <p id="error-image_url" class="field-error hidden" role="alert"></p>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label" id="card-theme-label">Card Theme</span>
+                  <div class="theme-segmented" role="group" aria-labelledby="card-theme-label">
+                    <button type="button" class="theme-chip active" data-card-theme="blue" aria-pressed="true">Blue</button>
+                    <button type="button" class="theme-chip" data-card-theme="purple" aria-pressed="false">Purple</button>
+                    <button type="button" class="theme-chip" data-card-theme="dark" aria-pressed="false">Dark</button>
+                    <button type="button" class="theme-chip" data-card-theme="minimal" aria-pressed="false">Minimal</button>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="generate-btn" class="btn btn-primary btn-full">
+                    <span id="generate-spinner" class="spinner hidden" aria-hidden="true"></span>
+                    <span id="generate-label">Generate Profile</span>
+                  </button>
+                  <button type="button" id="clear-btn" class="btn btn-secondary">
+                    Clear Form
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right: Live Draft & Generated Profile Card Stage -->
+            <div class="glass-panel preview-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title" id="preview-panel-title">Live Draft Preview</h3>
+                  <p class="panel-subtitle" id="preview-panel-subtitle">Updates as you type · Submit to verify with Flask</p>
+                </div>
+
+                <div class="view-switch hidden" id="view-switch" role="group" aria-label="Preview source">
+                  <button type="button" id="view-verified-btn" class="view-tab active" aria-pressed="true">Verified</button>
+                  <button type="button" id="view-draft-btn" class="view-tab" aria-pressed="false">Draft</button>
+                </div>
+              </div>
+
+              <!-- Empty State (shown when both inputs and server card are empty) -->
+              <div id="empty-card-state" class="empty-state">
+                <div class="empty-avatar-ring" aria-hidden="true">
+                  <img src="assets/default-avatar.svg" alt="" class="empty-avatar-img" />
+                </div>
+                <p class="empty-title">Start Typing or Submit to Preview</p>
+                <p class="empty-copy">
+                  Type in the form for an instant draft preview, then select Generate Profile to construct your verified card from the Flask API response.
+                </p>
+              </div>
+
+              <!-- Card Stage (Renders Draft or Verified Server Profile safely via textContent) -->
+              <div id="card-stage" class="card-stage hidden" aria-live="polite">
+                <div id="exportable-card-wrap" class="export-wrap">
+                  <article id="profile-card" class="profile-card theme-blue">
+                    <div class="card-banner"></div>
+                    <div class="card-body">
+                      <div class="avatar-wrapper">
+                        <img
+                          id="card-avatar"
+                          src="assets/default-avatar.svg"
+                          alt="Profile portrait"
+                          class="card-avatar"
+                          referrerpolicy="no-referrer"
+                        />
+                      </div>
+                      <p id="image-fallback-note" class="fallback-note hidden"></p>
+
+                      <div class="card-identity">
+                        <h4 id="card-name" class="card-name"></h4>
+                        <p id="card-meta" class="card-meta"></p>
+                      </div>
+
+                      <p id="card-bio" class="card-bio"></p>
+
+                      <div class="card-footer-meta">
+                        <span id="card-id"></span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- Card Actions (Enabled only after Verified Backend Response) -->
+                <div id="verified-actions" class="card-actions hidden">
+                  <button type="button" id="download-png-btn" class="btn btn-primary btn-sm">
+                    <span id="download-spinner" class="spinner hidden" aria-hidden="true"></span>
+                    <span id="download-label">Download PNG</span>
+                  </button>
+                  <button type="button" id="share-btn" class="btn btn-secondary btn-sm">
+                    <span id="share-label">Share Profile</span>
+                  </button>
+                  <button type="button" id="copy-json-btn" class="btn btn-secondary btn-sm">
+                    Copy JSON
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture & Validation Section -->
+      <section id="architecture" class="info-section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-index">02. Architecture &amp; Safeguards</p>
+            <h2 class="section-title">Engineered for Real Validation &amp; Safe Rendering</h2>
+          </div>
+
+          <div class="pillars-grid">
+            <div class="glass-panel pillar-card">
+              <p class="pillar-num">01. Server-First Validation</p>
+              <h3 class="pillar-title">Flask REST Verification</h3>
+              <p class="pillar-copy">
+                Every field is parsed and checked on the backend for presence, non-whitespace content, 300-character bio ceiling, and strict https:// URL syntax before returning HTTP 200.
+              </p>
+            </div>
+
+            <div id="validation" class="glass-panel pillar-card">
+              <p class="pillar-num">02. Safe DOM Construction</p>
+              <h3 class="pillar-title">Literal Plain-Text Rendering</h3>
+              <p class="pillar-copy">
+                User-supplied strings are injected strictly through textContent rather than innerHTML. Markup like &lt;b&gt;hello&lt;/b&gt; displays safely as literal text without script execution.
+              </p>
+            </div>
+
+            <div class="glass-panel pillar-card">
+              <p class="pillar-num">03. Export &amp; Share Ready</p>
+              <h3 class="pillar-title">PNG Export &amp; Web Share</h3>
+              <p class="pillar-copy">
+                Verified cards export cleanly at 2x resolution in four curated themes and share natively via the Web Share API with automatic clipboard fallback.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- API Specification Section -->
+      <section id="api-spec" class="info-section">
+        <div class="container">
+          <div class="glass-panel spec-panel">
+            <div class="spec-grid">
+              <div>
+                <p class="section-index">03. Backend Contract</p>
+                <h2 class="section-title">POST /profile</h2>
+                <p class="pillar-copy">
+                  Accepts a JSON object with name, bio, image_url, and optional theme. Returns HTTP 200 with a verified profile payload or HTTP 400 with field-specific error details.
+                </p>
+              </div>
+              <pre class="code-block"><code>POST /profile
+Content-Type: application/json
+
+{
+  "name": "Nithyasri",
+  "bio": "Engineering Student",
+  "image_url": "https://example.com/profile.jpg",
+  "theme": "blue"
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-brand">PROFILEX</span>
+          <span class="meta-sep" aria-hidden="true">&middot;</span>
+          <span class="footer-tagline">Your Identity, Beautifully Presented.</span>
+        </div>
+        <div class="footer-links">
+          <a href="#studio" class="footer-link">Studio</a>
+          <a href="#architecture" class="footer-link">Architecture</a>
+          <a href="#api-spec" class="footer-link">API Spec</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Toast Notification Region -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js" crossorigin="anonymous"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

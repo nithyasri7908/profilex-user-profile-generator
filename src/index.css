@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #f8faff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark body {
+    color: #f8fafc;
+    background-color: #070b14;
+  }
+}
+
+.profilex-ambient-bg {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(124, 58, 237, 0.13) 0%, transparent 44%),
+    radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+    linear-gradient(180deg, #ffffff 0%, #f5f7ff 56%, #f3f0ff 100%);
+}
+
+html.dark .profilex-ambient-bg {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(37, 99, 235, 0.18) 0%, transparent 44%),
+    radial-gradient(circle at 86% 14%, rgba(124, 58, 237, 0.18) 0%, transparent 46%),
+    linear-gradient(180deg, #070b14 0%, #0b1120 55%, #111327 100%);
+}
+
+.glass-surface {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(99, 102, 241, 0.16);
+  box-shadow:
+    0 20px 45px -20px rgba(37, 99, 235, 0.16),
+    0 8px 20px -12px rgba(15, 23, 42, 0.07);
+}
+
+html.dark .glass-surface {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  box-shadow:
+    0 22px 48px -20px rgba(0, 0, 0, 0.55),
+    0 8px 20px -12px rgba(37, 99, 235, 0.16);
+}
+
+.card-elevated {
+  box-shadow:
+    0 24px 54px -18px rgba(79, 70, 229, 0.22),
+    0 8px 24px -12px rgba(15, 23, 42, 0.08);
+}
+
+html.dark .card-elevated {
+  box-shadow:
+    0 26px 56px -18px rgba(0, 0, 0, 0.65),
+    0 8px 24px -12px rgba(99, 102, 241, 0.22);
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-reveal {
+  animation: cardReveal 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-card-reveal {
+    animation: none;
+  }
+}
